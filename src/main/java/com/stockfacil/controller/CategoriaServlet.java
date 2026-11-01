@@ -81,6 +81,7 @@ public class CategoriaServlet extends HttpServlet {//va a obtener cada uno de lo
             c.setDescripcion(req.getParameter("descripcion").trim());
             c.setActivo(req.getParameter("activo") != null || c.getIdCategoria() == 0);
             // 2. Validar en el servidor
+         
             List<String> errores = new ArrayList<>();
             if (c.getNombre().isEmpty()) {
                 errores.add("El nombre es obligatorio.");

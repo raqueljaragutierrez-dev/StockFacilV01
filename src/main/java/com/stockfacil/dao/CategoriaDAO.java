@@ -4,6 +4,7 @@
  */
 package com.stockfacil.dao;
 //hacemos los import
+
 import com.stockfacil.config.Conexion;
 import com.stockfacil.model.Categoria;
 
@@ -17,35 +18,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CategoriaDAO {
+
     //metodo q devuelve todas las categorias de la tabla
-    public List<Categoria> lista()throws SQLException{
-        String sql="SELECT * FROM categoria ORDER BY nombre";
+    public List<Categoria> lista() throws SQLException {
+        String sql = "SELECT * FROM categoria ORDER BY nombre";
         //guardamos en la lista
         List<Categoria> lista = new ArrayList<>();
-        
-        try (Connection con= Conexion.obtener();
-                PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery())
-                {
-                    while (rs.next()){//avanza a la siguiente fila
-                        lista.add(mapear(rs));//llama metodo, 
-                    }
-                }
-                return lista;
+
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {//avanza a la siguiente fila
+                lista.add(mapear(rs));//llama metodo, 
+            }
+        }
+        return lista;
     }
+
     //NUEVO METODO QUE BUSCA CATEGORIAS POR NOMBRE
     //Busca caategorias por coincidencia parcil en el nombre, incluye tanto las categorias activas como las inactivas
-     public List<Categoria> buscarPorNombre(String nombre)
+    public List<Categoria> buscarPorNombre(String nombre)
             throws SQLException {
 
         String sql = "SELECT * FROM categoria "
-                   + "WHERE nombre LIKE ? "
-                   + "ORDER BY nombre";
+                + "WHERE nombre LIKE ? "
+                + "ORDER BY nombre";
 
         List<Categoria> lista = new ArrayList<>();//guarda todas las listas que tenemos
 
         try (Connection con = Conexion.obtener();//nos sirve para indicar si sucede algun error con la conexion
-             PreparedStatement ps = con.prepareStatement(sql)) {//preparar la consulta que ya habia definido
+                 PreparedStatement ps = con.prepareStatement(sql)) {//preparar la consulta que ya habia definido
 
             ps.setString(1, "%" + nombre + "%");//le damos las posiciones, 1 esta el nombre, y la concatenacion
 
@@ -58,8 +58,9 @@ public class CategoriaDAO {
 
         return lista;//aqui retorna la lista de todas las categorias que el usuario ingreso a buscar
     }
+
     //mapear carga todas las consultas
-    private Categoria mapear(ResultSet rs )throws SQLException{
+    private Categoria mapear(ResultSet rs) throws SQLException {
         Categoria c = new Categoria();
         c.setIdCategoria(rs.getInt("id_categoria"));
         c.setNombre(rs.getString("nombre"));
@@ -67,14 +68,12 @@ public class CategoriaDAO {
         c.setActivo(rs.getBoolean("activo"));
         return c;//retorna el objeto
     }
-    
+
     public Categoria buscarPorId(int id) throws SQLException {
 
         String sql = "SELECT * FROM categoria WHERE id_categoria = ?";
 
-        try (Connection con = Conexion.obtener();
-
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
 
@@ -88,15 +87,17 @@ public class CategoriaDAO {
 
     }
 
-    /** RN-01: true si otro registro ya usa ese nombre. */
+    /**
+     * RN-01: true si otro registro ya usa ese nombre.
+     *
+     */
+  
 
     public boolean existeNombre(String nombre, int idExcluir) throws SQLException {
 
         String sql = "SELECT COUNT(*) FROM categoria WHERE nombre = ? AND id_categoria <> ?";
 
-        try (Connection con = Conexion.obtener();
-
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nombre);//devuelve nombre
 
@@ -118,9 +119,7 @@ public class CategoriaDAO {
 
         String sql = "INSERT INTO categoria (nombre, descripcion) VALUES (?, ?)";
 
-        try (Connection con = Conexion.obtener();
-
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, c.getNombre());
 
@@ -136,9 +135,7 @@ public class CategoriaDAO {
 
         String sql = "UPDATE categoria SET nombre = ?, descripcion = ?, activo = ? WHERE id_categoria = ?";
 
-        try (Connection con = Conexion.obtener();
-
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, c.getNombre());
 
@@ -151,18 +148,16 @@ public class CategoriaDAO {
             ps.executeUpdate();
 
         }
-
     }
 
-    /** RN-05: no se borra, se desactiva. */
-
+    /**
+     * RN-05: no se borra, se desactiva.
+     */
     public void desactivar(int id) throws SQLException {
 
         String sql = "UPDATE categoria SET activo = 0 WHERE id_categoria = ?";
 
-        try (Connection con = Conexion.obtener();
-
-             PreparedStatement ps = con.prepareStatement(sql)) {//se prepara la consulta
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {//se prepara la consulta
 
             ps.setInt(1, id);//se guarda
 
@@ -171,8 +166,5 @@ public class CategoriaDAO {
         }
 
     }
- 
-    }
-    
-    
 
+}
