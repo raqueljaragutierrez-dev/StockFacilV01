@@ -32,6 +32,19 @@ public class CategoriaDAO {
         }
         return lista;
     }
+    public List<Categoria> listarActivas()throws SQLException{
+        String sql= "SELECT * FROM Categoria where activo=1 order by nombre";
+        List<Categoria> lista=new ArrayList<>();
+        try (Connection con = Conexion.obtener();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next()){
+                lista.add(mapear(rs));
+            }
+        }
+          return lista;      
+    }
 
     //NUEVO METODO QUE BUSCA CATEGORIAS POR NOMBRE
     //Busca caategorias por coincidencia parcil en el nombre, incluye tanto las categorias activas como las inactivas
