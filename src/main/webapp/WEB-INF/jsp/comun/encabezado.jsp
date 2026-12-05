@@ -15,25 +15,31 @@
                 <a class="navbar-brand" href="${pageContext.request.contextPath}/">StockFácil</a>
                 <%--si esta logiado puede ver esto sino no--%>
                 <c:if test="${not empty sessionScope.usuario}">
-                              
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="${pageContext.request.contextPath}/proveedores">Proveedores</a>
-                    </li>
-                     <li class="nav-item">
-                        <a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a>
-                    </li>
-                    </li>
-                     <li class="nav-item">
-                        <a class="nav-link" href="${pageContext.request.contextPath}/movimientos">Movimientos</a><%--etiquetas--%>
-                    </li>
-                </ul>
+
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/proveedores">Proveedores</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a>
+                        </li>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="${pageContext.request.contextPath}/movimientos">Movimientos</a><%--etiquetas--%>
+                        </li>
+                        <%-- Semana 10: el menú solo aparece si hay alguien con sesión. Semana 11 y 12: Usuarios y Reportes solo para ADMIN. --%> 
+                        <%--solo el admin puede observar--%>
+                        <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
+                            <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/usuarios">Usuarios</a><%--etiquetas--%></li>
+                            <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/reportes">Reportes</a></li> 
+                            </c:if>
+                    </ul>
                     <span class="navbar-text me-3">
-                <c:out value="${sessionScope.usuario.nombre}"/> (<c:out value="${sessionScope.usuario.rol}"/>)
-            </span>
-            <a class="btn btn-outline-light btn-sm" href="${pageContext.request.contextPath}/logout">Salir</a>
-        </c:if>
+                        <c:out value="${sessionScope.usuario.nombre}"/> (<c:out value="${sessionScope.usuario.rol}"/>)
+                    </span>
+                    <a class="btn btn-outline-light btn-sm" href="${pageContext.request.contextPath}/logout">Salir</a>
+                </c:if>
             </div>
         </nav>
         <main class="container">

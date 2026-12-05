@@ -10,7 +10,12 @@
 <%@ include file="../comun/encabezado.jsp" %>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3">Categorías</h1><%-- muestra el encabezado de la pagina--%>
+    
+    <%-- si es administrador si puede crear nuevacategoria--%>
+    <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
     <a class="btn btn-primary" href="categorias?accion=nuevo">Nueva categoría</a><%-- abre el formulario para registrar una categoria--%>
+    </c:if> 
+    
 </div>
 <%-- nuevo formulario, AGREGAMOS EL BUSCADOR--%>
 <form method="get" action="categorias"<%--method="get" envia la busqueda como parametro de la URL, action="categorias" permite q el servlet reciba
@@ -51,17 +56,21 @@
                 <td><c:out value="${cat.nombre}"/></td>
                 <td><c:out value="${cat.descripcion}"/></td>
                 <td>${cat.activo ? 'Activa' : 'Inactiva'}</td>
+                
+                <%--si el usuario es administrador puede realizar todo esto--%>
                 <td class="text-end">
+                   <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
                     <a class="btn btn-sm btn-outline-secondary"
-                       href="categorias?accion=editar&id=${cat.idCategoria}">Editar</a>
+                      href="categorias?accion=editar&id=${cat.idCategoria}">Editar</a>
                     <c:if test="${cat.activo}">
                         <form method="post" action="categorias" class="d-inline"
-                              onsubmit="return confirm('¿Desactivar esta categoría?')">
+                             onsubmit="return confirm('¿Desactivar esta categoría?')">
                             <input type="hidden" name="accion" value="desactivar">
                             <input type="hidden" name="id" value="${cat.idCategoria}">
                             <button class="btn btn-sm btn-outline-danger">Desactivar</button>
                         </form>
                     </c:if>
+                </c:if>
                 </td>
             </tr>
         </c:forEach>

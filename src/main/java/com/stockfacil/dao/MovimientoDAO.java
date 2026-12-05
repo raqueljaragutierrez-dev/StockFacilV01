@@ -4,10 +4,12 @@ import com.stockfacil.config.Conexion;
 import com.stockfacil.model.Movimiento;
 //hacemos import para la conexion con base d datos
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.AbstractList;
+import java.time.LocalDate; 
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,6 +100,27 @@ public class MovimientoDAO {
             con.close();//se cierra la transaccion para q no quede activa
         }
     }
+     /** Semana 12, reporte 2: movimientos entre dos fechas, las dos incluidas. */ 
+    public List<Movimiento> listarPorFecha(LocalDate desde, LocalDate hasta) throws SQLException { 
+        String sql = "SELECT m.*, p.nombre AS nombre_producto, u.nombre AS nombre_usuario " + 
+                     "FROM movimiento m " + 
+                     "JOIN producto p ON p.id_producto = m.id_producto " + 
+                     "JOIN usuario u ON u.id_usuario = m.id_usuario " + 
+                     "WHERE m.fecha >= ? AND m.fecha < ? " + 
+                     "ORDER BY m.fecha"; 
+        List<Movimiento> lista = new ArrayList<>(); 
+        try (Connection con = Conexion.obtener(); 
+             PreparedStatement ps = con.prepareStatement(sql)) { 
+            ps.setDate(1, Date.valueOf(desde)); 
+            ps.setDate(2, Date.valueOf(hasta.plusDays(1)));   // antes del día siguiente: incluye todo el último día 
+            try (ResultSet rs = ps.executeQuery()) { 
+                while (rs.next()) { 
+                    lista.add(mapear(rs)); 
+                } 
+            } 
+        } 
+        return lista; 
+    } 
 
     private Movimiento mapear(ResultSet rs) throws SQLException {
         Movimiento m = new Movimiento();

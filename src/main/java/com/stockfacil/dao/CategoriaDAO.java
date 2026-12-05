@@ -7,7 +7,7 @@ package com.stockfacil.dao;
 
 import com.stockfacil.config.Conexion;
 import com.stockfacil.model.Categoria;
-
+import com.stockfacil.model.ResumenCategoria;
 //hacemos import para la conexion con base d datos
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -32,18 +32,16 @@ public class CategoriaDAO {
         }
         return lista;
     }
-    public List<Categoria> listarActivas()throws SQLException{
-        String sql= "SELECT * FROM Categoria where activo=1 order by nombre";
-        List<Categoria> lista=new ArrayList<>();
-        try (Connection con = Conexion.obtener();
-                PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery())
-        {
-            while (rs.next()){
+
+    public List<Categoria> listarActivas() throws SQLException {
+        String sql = "SELECT * FROM Categoria where activo=1 order by nombre";
+        List<Categoria> lista = new ArrayList<>();
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
                 lista.add(mapear(rs));
             }
         }
-          return lista;      
+        return lista;
     }
 
     //NUEVO METODO QUE BUSCA CATEGORIAS POR NOMBRE
@@ -70,6 +68,34 @@ public class CategoriaDAO {
         }
 
         return lista;//aqui retorna la lista de todas las categorias que el usuario ingreso a buscar
+    }
+
+    /**
+     * Semana 12, reporte 3: cuántos productos, unidades y valor hay en cada
+     * categoría (GROUP BY).
+     */
+    public List<ResumenCategoria> resumenPorCategoria() throws SQLException {
+        String sql = "SELECT c.nombre AS categoria, "
+                + "       COUNT(p.id_producto) AS productos, "
+                + "       COALESCE(SUM(p.stock), 0) AS unidades, "
+                + "       COALESCE(SUM(p.stock * p.precio), 0) AS valor "
+                + "FROM categoria c "
+                + "LEFT JOIN producto p ON p.id_categoria = c.id_categoria AND p.activo = 1 "
+                + "WHERE c.activo = 1 "
+                + "GROUP BY c.id_categoria, c.nombre "
+                + "ORDER BY valor DESC";
+        List<ResumenCategoria> lista = new ArrayList<>();
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ResumenCategoria r = new ResumenCategoria();
+                r.setCategoria(rs.getString("categoria"));
+                r.setProductos(rs.getInt("productos"));
+                r.setUnidades(rs.getInt("unidades"));
+                r.setValor(rs.getBigDecimal("valor"));
+                lista.add(r);
+            }
+        }
+        return lista;
     }
 
     //mapear carga todas las consultas
@@ -104,8 +130,6 @@ public class CategoriaDAO {
      * RN-01: true si otro registro ya usa ese nombre.
      *
      */
-  
-
     public boolean existeNombre(String nombre, int idExcluir) throws SQLException {
 
         String sql = "SELECT COUNT(*) FROM categoria WHERE nombre = ? AND id_categoria <> ?";

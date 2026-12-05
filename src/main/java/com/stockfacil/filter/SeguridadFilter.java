@@ -1,5 +1,5 @@
-
 package com.stockfacil.filter;
+
 import com.stockfacil.model.Usuario;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -9,12 +9,14 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+
 /**
- * Semana 10: toda página exige sesión, menos /login.
- * (En la semana 11 se agregan los permisos por rol.)
+ * Semana 10: toda página exige sesión, menos /login. (En la semana 11 se
+ * agregan los permisos por rol.)
  */
 @WebFilter("/*")//todas las direcciones nos va a llevar al login, 
 public class SeguridadFilter extends HttpFilter {
+
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
@@ -31,6 +33,24 @@ public class SeguridadFilter extends HttpFilter {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
+        //¿su rol puede entrar aqui?
+        if (!"ADMIN".equals(usuario.getRol()) && soloAdmin(ruta, req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Su rol no tiene permiso para esta opcion");
+            return;
+        }
         chain.doFilter(req, resp);
+    }
+    //Semana 12: tampoco entra a reportes. || significa "o": la página es solo para ADMIN si es /usuarios o si es /reportes. 
+
+    private boolean soloAdmin(String ruta, HttpServletRequest req) {
+        if (ruta.equals("/usuarios") || ruta.equals("/reportes")) {
+            return true;
+        }
+        if (ruta.equals("/categorias") || ruta.equals("/productos")) {
+            //EL OPERADOR SOLO PUEDE VER LA LISTA: NUEVO, EDITAR, GUARDAR NI DESACTIVAR
+            boolean soloVerLista = req.getMethod().equals("GET") && req.getParameter("accion") == null;
+            return !soloVerLista;
+        }
+        return false;
     }
 }
